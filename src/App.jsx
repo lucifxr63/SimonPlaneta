@@ -6,15 +6,21 @@ import { useStore } from './store/useStore';
 import { latLngToVector3 } from './utils/geoToVector3';
 import Sidebar from './components/Sidebar';
 import CountryPanel from './components/CountryPanel';
+import Timeline from './components/Timeline';
 
 function getEventStyles(mag) {
-  return { border: 'border-orange-500', text: 'text-orange-400', bg: 'bg-orange-950/20 hover:bg-orange-900/40' };
+  const m = parseFloat(mag) || 0;
+  if (m >= 7.0) return { border: 'border-red-600', text: 'text-red-500', bg: 'bg-red-950/20 hover:bg-red-900/40' };
+  if (m >= 5.0) return { border: 'border-orange-500', text: 'text-orange-400', bg: 'bg-orange-950/20 hover:bg-orange-900/40' };
+  if (m >= 3.0) return { border: 'border-yellow-500', text: 'text-yellow-400', bg: 'bg-yellow-950/20 hover:bg-yellow-900/40' };
+  return { border: 'border-emerald-500', text: 'text-emerald-400', bg: 'bg-emerald-950/20 hover:bg-emerald-900/40' };
 }
 
 function App() {
   const isLoading = useStore(state => state.isLoading);
   const earthquakes = useStore(state => state.earthquakes);
   const eonetEvents = useStore(state => state.eonetEvents);
+  const firmsFires = useStore(state => state.firmsFires);
   const selectedEvent = useStore(state => state.selectedEvent);
   const setSelectedEvent = useStore(state => state.setSelectedEvent);
   const isRotating = useStore(state => state.isRotating);
@@ -26,6 +32,8 @@ function App() {
   const searchQuery = useStore(state => state.searchQuery);
   const setSearchQuery = useStore(state => state.setSearchQuery);
   const timelineDate = useStore(state => state.timelineDate);
+  const eonetDown = useStore(state => state.eonetDown);
+  const setSelectedCountry = useStore(state => state.setSelectedCountry);
 
   useEffect(() => {
     fetchAllData();
@@ -71,6 +79,12 @@ function App() {
               <span className={`w-2 h-2 rounded-full ${isLoading ? 'bg-yellow-500 animate-pulse' : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]'}`}></span>
               <span>{isLoading ? 'Sincronizando...' : 'Sistema en línea'}</span>
             </div>
+            {eonetDown && (
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                <span className="text-amber-400">EONET (datos de respaldo)</span>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-500"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/></svg>
               <span>Actualización automática</span>
@@ -111,7 +125,7 @@ function App() {
                   </div>
                   <div className="bg-slate-900/40 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
                     <div className="text-slate-400 mb-1 font-medium">Anomalías Térmicas</div>
-                    <div className="text-rose-500 font-bold text-xl">{useStore.getState().firmsFires.length}</div>
+                    <div className="text-rose-500 font-bold text-xl">{firmsFires.length}</div>
                   </div>
                   <div className="bg-slate-900/40 p-3 rounded-lg border border-slate-800 flex flex-col justify-between">
                     <div className="text-slate-400 mb-1 font-medium">Tormentas</div>
@@ -153,9 +167,9 @@ function App() {
                                
                                // Extraer el país o región del texto (después de la última coma)
                                if (regionText) {
-                                 useStore.getState().setSelectedCountry(regionText);
+                                 setSelectedCountry(regionText);
                                } else {
-                                 useStore.getState().setSelectedCountry(eq.properties.place.trim());
+                                 setSelectedCountry(eq.properties.place.trim());
                                }
                              }}
                              className={`border-l-4 ${styles.border} pl-3 py-2 ${activeClasses} rounded-r-md transition-all cursor-pointer active:scale-95 mb-2`}>
@@ -188,7 +202,7 @@ function App() {
                            setSelectedEvent({ id: ev.id, type: 'Storm', title: ev.title, date: ev.geometries[0].date, pos, rawLat: parseFloat(firstPt[1]), rawLng: parseFloat(firstPt[0]) });
                            
                            // Extraer región para eventos meteorológicos
-                           useStore.getState().setSelectedCountry(ev.title);
+                           setSelectedCountry(ev.title);
                          }}
                          className={`border-l-4 border-blue-500 pl-3 py-2 ${activeClasses} rounded-r-md transition-all cursor-pointer active:scale-95 mb-2`}>
                       <div className="text-blue-400 font-bold text-xs">{ev.categories[0]?.title || 'Evento Meteorológico'}</div>
@@ -244,6 +258,9 @@ function App() {
         </div>
 
       </div>
+
+      {/* Timeline */}
+      <Timeline />
     </div>
   )
 }

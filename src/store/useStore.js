@@ -44,5 +44,8 @@ export const useStore = create((set) => ({
   setSearchQuery: (query) => set({ searchQuery: query }),
   
   radarMode: false,
-  toggleRadarMode: () => set((state) => ({ radarMode: !state.radarMode }))
+  toggleRadarMode: () => set((state) => ({ radarMode: !state.radarMode })),
+  
+  eonetDown: false,
+  setEonetDown: (status) => set({ eonetDown: status }),
 }));

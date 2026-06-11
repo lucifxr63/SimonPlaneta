@@ -17,7 +17,11 @@ export default function Sidebar() {
   };
 
   const getMagnitudeColor = (mag) => {
-    return "text-orange-400 font-bold";
+    const num = parseFloat(mag) || 0;
+    if (num >= 7.0) return "text-red-500 font-bold";
+    if (num >= 5.0) return "text-orange-400 font-bold";
+    if (num >= 3.0) return "text-yellow-400 font-bold";
+    return "text-emerald-400 font-bold";
   };
 
   const formatEventType = (type) => {

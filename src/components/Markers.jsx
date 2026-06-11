@@ -48,13 +48,15 @@ function ClusterMarker({ cluster }) {
   const setSelectedEvent = useStore(state => state.setSelectedEvent);
   const [isHovered, setIsHovered] = useState(false);
   const coreMaterialRef = useRef();
+  const elapsedRef = useRef(0);
   
   const isSelected = selectedEvent && cluster.events.some(ev => ev.id === selectedEvent.id);
   
-  useFrame((state) => {
+  useFrame((state, delta) => {
+    elapsedRef.current += delta;
     const radarMode = useStore.getState().radarMode;
     if (radarMode) {
-      const pulse = Math.sin(state.clock.elapsedTime * 2.0) * 0.5 + 0.5;
+      const pulse = Math.sin(elapsedRef.current * 2.0) * 0.5 + 0.5;
       const pulseIntensity = Math.pow(pulse, 1.5);
       const radarIntensity = 0.2 + (pulseIntensity * 0.8);
       

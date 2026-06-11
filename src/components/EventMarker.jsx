@@ -4,12 +4,14 @@ import { Html } from '@react-three/drei';
 import { useStore } from '../store/useStore';
 import * as THREE from 'three';
 
+
 export default function EventMarker({ position, color, size, eventData }) {
   const selectedEvent = useStore(state => state.selectedEvent);
   const setSelectedEvent = useStore(state => state.setSelectedEvent);
   const clearSelectedEvent = useStore(state => state.clearSelectedEvent);
   
   const waveRef = useRef();
+  const elapsedRef = useRef(0);
   const [isHovered, setIsHovered] = useState(false);
   
   const isEarthquake = eventData.type === 'Earthquake';
@@ -19,12 +21,13 @@ export default function EventMarker({ position, color, size, eventData }) {
   const coreMaterialRef = useRef();
   
   useFrame((state, delta) => {
+    elapsedRef.current += delta;
     const radarMode = useStore.getState().radarMode;
     let radarIntensity = 1;
     
     if (radarMode) {
       // Pulso global sincronizado (todas las luces a la vez)
-      const pulse = Math.sin(state.clock.elapsedTime * 2.0) * 0.5 + 0.5;
+      const pulse = Math.sin(elapsedRef.current * 2.0) * 0.5 + 0.5;
       const pulseIntensity = Math.pow(pulse, 1.5); // Curva suave
       radarIntensity = 0.2 + (pulseIntensity * 0.8); // Nunca desaparece por completo (mínimo 20%)
       
@@ -58,7 +61,7 @@ export default function EventMarker({ position, color, size, eventData }) {
     }
     
     if (isFire && waveRef.current) {
-      const pulse = Math.sin(state.clock.elapsedTime * 5) * 0.5 + 0.5;
+      const pulse = Math.sin(elapsedRef.current * 5) * 0.5 + 0.5;
       const baseOpacity = 0.3 + (pulse * 0.5);
       waveRef.current.material.opacity = radarMode ? baseOpacity * radarIntensity : baseOpacity;
       waveRef.current.scale.setScalar(1.2 + (pulse * 0.3));

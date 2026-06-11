@@ -4,7 +4,11 @@ import { latLngToVector3 } from '../utils/geoToVector3';
 import { geoContains } from 'd3-geo';
 
 function getEventStyles(mag) {
-  return { border: 'border-orange-500', text: 'text-orange-400', bg: 'bg-orange-950/20 hover:bg-orange-900/40' };
+  const m = parseFloat(mag) || 0;
+  if (m >= 7.0) return { border: 'border-red-600', text: 'text-red-500', bg: 'bg-red-950/20 hover:bg-red-900/40' };
+  if (m >= 5.0) return { border: 'border-orange-500', text: 'text-orange-400', bg: 'bg-orange-950/20 hover:bg-orange-900/40' };
+  if (m >= 3.0) return { border: 'border-yellow-500', text: 'text-yellow-400', bg: 'bg-yellow-950/20 hover:bg-yellow-900/40' };
+  return { border: 'border-emerald-500', text: 'text-emerald-400', bg: 'bg-emerald-950/20 hover:bg-emerald-900/40' };
 }
 
 // Helpers para geolocalización de EE.UU.
@@ -142,7 +146,8 @@ export default function CountryPanel() {
                     const pos = latLngToVector3(parseFloat(lat), parseFloat(lng), 1.01);
                     setSelectedEvent({ 
                       id: event.id, type: 'Earthquake', title: event.properties.place, 
-                      date: event.properties.time, mag: event.properties.mag, pos 
+                      date: event.properties.time, mag: event.properties.mag, pos,
+                      rawLat: parseFloat(lat), rawLng: parseFloat(lng)
                     });
                   }}
                   className={`group border-l-4 ${styles.border} ${styles.bg} rounded-r-lg p-3 cursor-pointer transition-all mb-2`}

@@ -108,7 +108,7 @@ export default function Globe() {
 
   const handlePointerMove = (e) => {
     e.stopPropagation();
-    if (!e.uv || !geoJsonData || !geoJsonData.features) return;
+    if (!e.uv || !geoJsonData || !geoJsonData.features || !globeRef.current) return;
 
     const now = Date.now();
     if (now - lastMoveTimeRef.current < 50) return; // 50ms throttle

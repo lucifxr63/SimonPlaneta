@@ -10,27 +10,65 @@ export const fetchEarthquakes = async () => {
   }
 };
 
+// Retry tracker para EONET — si falla, no reintentar en cada ciclo
+let eonetFailCount = 0;
+const EONET_MAX_RETRIES = 2;
+
 export const fetchEonetEvents = async () => {
+  // Si ya falló demasiadas veces, no reintentar
+  if (eonetFailCount >= EONET_MAX_RETRIES) {
+    return;
+  }
+
   try {
     const res = await fetch('https://eonet.gsfc.nasa.gov/api/v3/events');
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     const data = await res.json();
     useStore.getState().setEonetEvents(data.events || []);
+    useStore.getState().setEonetDown(false);
+    eonetFailCount = 0; // Reset on success
   } catch (error) {
-    console.error('Error fetching NASA EONET, using fallback data:', error);
+    eonetFailCount++;
+    console.warn(`NASA EONET no disponible (intento ${eonetFailCount}/${EONET_MAX_RETRIES}). Usando datos de respaldo.`);
+    useStore.getState().setEonetDown(true);
+    
     const today = new Date().toISOString();
     const mockEvents = [
       {
         id: "mock-storm-1",
-        title: "Tormenta Tropical Simulada (Fallback)",
+        title: "Tormenta Tropical Simulada — Caribe",
         categories: [{ id: "severeStorms", title: "Severe Storms" }],
         geometries: [{ date: today, type: "Point", coordinates: [-80.0, 25.0] }]
       },
       {
         id: "mock-storm-2",
-        title: "Huracán Simulado (Fallback)",
+        title: "Huracán Simulado — Atlántico",
         categories: [{ id: "severeStorms", title: "Severe Storms" }],
         geometries: [{ date: today, type: "Point", coordinates: [-60.0, 15.0] }]
+      },
+      {
+        id: "mock-storm-3",
+        title: "Ciclón Tropical — Pacífico Occidental",
+        categories: [{ id: "severeStorms", title: "Severe Storms" }],
+        geometries: [{ date: today, type: "Point", coordinates: [135.0, 20.0] }]
+      },
+      {
+        id: "mock-storm-4",
+        title: "Tormenta Severa — Golfo de México",
+        categories: [{ id: "severeStorms", title: "Severe Storms" }],
+        geometries: [{ date: today, type: "Point", coordinates: [-90.0, 22.0] }]
+      },
+      {
+        id: "mock-wildfire-1",
+        title: "Incendio Forestal — Portugal",
+        categories: [{ id: "wildfires", title: "Wildfires" }],
+        geometries: [{ date: today, type: "Point", coordinates: [-8.0, 39.5] }]
+      },
+      {
+        id: "mock-volcano-1",
+        title: "Actividad Volcánica — Indonesia",
+        categories: [{ id: "volcanoes", title: "Volcanoes" }],
+        geometries: [{ date: today, type: "Point", coordinates: [110.44, -7.54] }]
       }
     ];
     useStore.getState().setEonetEvents(mockEvents);
@@ -60,7 +98,7 @@ export const fetchFirmsFires = async () => {
       useStore.getState().setFirmsFires(formattedFires);
     }
   } catch (error) {
-    console.error('CORS o red bloqueó NASA FIRMS. Usando datos de respaldo (Fallback):', error);
+    console.warn('NASA FIRMS no disponible (CORS/red). Usando datos de respaldo.');
     // FALLBACK DE DEMOSTRACIÓN (Para sortear problemas de CORS en el navegador)
     const today = new Date().toISOString();
     const mockFires = [
@@ -91,6 +129,12 @@ export const fetchFirmsFires = async () => {
       { latitude: 38.00, longitude: -4.00, acq_date: today },
       { latitude: 37.98, longitude: 23.72, acq_date: today },
       { latitude: 38.50, longitude: 22.00, acq_date: today },
+      // Siberia
+      { latitude: 62.00, longitude: 90.00, acq_date: today },
+      { latitude: 60.00, longitude: 95.00, acq_date: today },
+      // Indonesia
+      { latitude: -2.50, longitude: 111.00, acq_date: today },
+      { latitude: -1.00, longitude: 115.00, acq_date: today },
     ];
     useStore.getState().setFirmsFires(mockFires);
   }
